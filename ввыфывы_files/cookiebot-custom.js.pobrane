@@ -1,0 +1,44 @@
+function handlePolicyLinks(e) {
+  e = window.e || e;
+  if (e.target.tagName !== 'A')
+    return;
+  if(e.target.getAttribute('href').indexOf("cookies") >= 0 || e.target.getAttribute('href').indexOf("privacy-policy") >= 0){
+    document.removeEventListener("click", CookieConsent.submitImpliedConsent, !0);
+  }
+}
+if (document.addEventListener){
+  document.addEventListener('click', handlePolicyLinks, true);
+}
+
+window.addEventListener('CookiebotOnAccept', function () {
+  if (window.gtag) {
+    window.gtag('set', 'url_passthrough', false);
+  }
+})
+window.addEventListener('CookiebotOnDecline', function () {
+  var cookies = document.cookie.split(";");
+  var timeConsent = new Date();
+  var currentDate = new Date();
+  for(i of cookies) {
+    if (i.indexOf("CookieConsent") !== -1) {
+      var params = document.cookie.split("%2C");
+      for(p of params) {
+        if (p.indexOf("utc") !== -1) {
+          timeConsent.setTime(parseInt(p.substr(4), 10) + (24 * 60 * 60 * 1000));
+        }
+      }
+      if(currentDate > timeConsent){
+        var expires = "expires=" + timeConsent.toUTCString();
+        document.cookie = i + ";" + expires + ";path=/";
+        Cookiebot.renew();
+      }
+    }
+  }
+});
+window.addEventListener('CookiebotOnDialogDisplay', function () {
+  setTimeout(function () {
+    if(!Cookiebot.hasResponse){
+      Cookiebot.dialog.submitConsent();
+    }
+  }, 60000);
+});
